@@ -76,7 +76,9 @@ class EconomySystem {
     }
 
     static sellStock(index, quantity = null) {
-        const result = s.sell(index, quantity ?? undefined);
+        const row = s.list('fresh').find(item => item._index === index);
+        if (!row) return { ok: false, code: 'stock_not_found' };
+        const result = s.sell(index, quantity ?? row.quantity);
         if (!result || !result.success) return { ok: false, code: 'sale_failed', result };
         const progression = ProgressionSystem.award(registry.player, Math.max(1, Math.floor(result.revenue / 10000)), 'sale');
         return { ok: true, sold: result.quantity, gross: result.revenue, balance: result.balance, progression, result };
