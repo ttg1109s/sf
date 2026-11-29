@@ -25,7 +25,7 @@ class ProductUI {
                         <div class="name" id="${data.id}">${data.name}</div>
                     </div>
                     <div class="action d-flex justify-content-between align-items-center">
-                        <div class="add-cart icon-before"></div>
+                        <button type="button" class="add-cart">Buy</button>
                     </div>
                 </div>
             </div>`;
