@@ -24,6 +24,7 @@ let registry = {
     },
     player: {
         level: 1,
+        attrPoints: 0,
         money: 0,
         debt: 0,
         experience: [0, 100], // [current, max]

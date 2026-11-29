@@ -109,7 +109,7 @@ class Stock extends CMS {
         if (!this.edit(fields)) throw new Error('Stock: failed to update batch after sale.');
         registry.player.money = (Number(registry.player.money) || 0) + revenue;
         this.#log('sale', row, quantity, revenue, 'Crop sold');
-        return { success: true, quantity, revenue, remaining, balance: registry.player.money };
+        return { success: true, quantity, revenue, remaining, balance: registry.player.money, progression };
     }
 
     discard(index, quantity) {
