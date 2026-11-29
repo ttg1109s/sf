@@ -76,22 +76,9 @@ class EconomySystem {
     }
 
     static sellStock(index, quantity = null) {
-        const rows = db.table.get('stock') || [];
-        const row = rows[index];
-        if (!row || !Number.isFinite(row.quantity) || !Number.isFinite(row.price)) return { ok: false, code: 'stock_not_found' };
-        if (!Number.isFinite(row.start) || !Number.isFinite(row.end)) return { ok: false, code: 'invalid_freshness' };
-        const amount = quantity === null ? row.quantity : Math.floor(quantity);
-        if (amount <= 0 || amount > row.quantity) return { ok: false, code: 'invalid_quantity' };
-        const now = Date.now();
-        const freshness = row.end <= now ? 0 : Math.max(0, Math.min(1, (row.end - now) / Math.max(1, row.end - row.start)));
-        if (freshness <= 0) return { ok: false, code: 'spoiled' };
-        const qualityMultiplier = ({ Bio: 1.05, Eco: 1.1, Chemical: 0.95 })[row.quality] || 1;
-        const gross = Math.floor((amount / 1000) * row.price * freshness * qualityMultiplier);
-        if (gross <= 0) return { ok: false, code: 'no_market_value' };
-        row.quantity -= amount;
-        if (row.quantity === 0) rows.splice(index, 1);
-        registry.player.money += gross;
-        const progression = ProgressionSystem.award(registry.player, Math.max(1, Math.floor(gross / 10000)), 'sale');
-        return { ok: true, sold: amount, gross, freshness, balance: registry.player.money, progression };
+        const result = s.sell(index, quantity ?? undefined);
+        if (!result || !result.success) return { ok: false, code: 'sale_failed', result };
+        const progression = ProgressionSystem.award(registry.player, Math.max(1, Math.floor(result.revenue / 10000)), 'sale');
+        return { ok: true, sold: result.quantity, gross: result.revenue, balance: result.balance, progression, result };
     }
 }
